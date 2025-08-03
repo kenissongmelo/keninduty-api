@@ -1,0 +1,45 @@
+# Binários
+keninduty
+keninduty-*
+
+# Arquivos de ambiente
+.env
+.env.local
+.env.production
+
+# Credenciais
+service-account.json
+service-account-key.json
+*.key
+*.pem
+*.json.credentials
+
+# Logs
+*.log
+logs/
+
+# Dependências
+vendor/
+
+# Arquivos temporários
+*.tmp
+*.temp
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testes
+coverage.txt
+*.test
+
+# Build
+dist/
+build/ 
+.vscode/

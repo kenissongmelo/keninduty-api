@@ -1,0 +1,164 @@
+basePath: /
+definitions:
+  main.CallRequest:
+    properties:
+      message:
+        type: string
+      phone:
+        type: string
+    required:
+    - message
+    - phone
+    type: object
+  services.CallResult:
+    properties:
+      audio_url:
+        type: string
+      call_sid:
+        type: string
+      message:
+        type: string
+      retry_count:
+        type: integer
+      session_id:
+        type: string
+      success:
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API para chamadas automáticas usando Google Cloud TTS e Twilio.
+  title: KeninDuty API
+  version: "1.0"
+paths:
+  /call:
+    post:
+      consumes:
+      - application/json
+      description: Gera áudio com TTS, faz upload para o bucket e liga para o número
+        informado.
+      parameters:
+      - description: Dados da chamada
+        in: body
+        name: call
+        required: true
+        schema:
+          $ref: '#/definitions/main.CallRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/services.CallResult'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Faz uma chamada automática
+      tags:
+      - Call
+  /session/{id}:
+    get:
+      description: Retorna detalhes de uma sessão
+      parameters:
+      - description: ID da sessão
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Consulta uma sessão específica
+      tags:
+      - Sessão
+  /stats:
+    get:
+      description: Retorna estatísticas agregadas das sessões de chamada
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Estatísticas das sessões
+      tags:
+      - Sessão
+  /status:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Recebe notificações de status da Twilio
+      parameters:
+      - description: Status da chamada
+        in: formData
+        name: CallStatus
+        required: true
+        type: string
+      - description: SID da chamada
+        in: formData
+        name: CallSid
+        required: true
+        type: string
+      - description: ID da sessão
+        in: query
+        name: session_id
+        type: string
+      - description: URL do áudio
+        in: query
+        name: audio_url
+        type: string
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+      summary: Webhook de status da chamada
+      tags:
+      - Webhook
+  /twiml:
+    get:
+      description: Retorna TwiML para tocar o áudio informado na URL
+      parameters:
+      - description: URL do áudio no bucket
+        in: query
+        name: audio_url
+        required: true
+        type: string
+      produces:
+      - text/xml
+      responses:
+        "200":
+          description: TwiML XML
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Gera TwiML dinâmico
+      tags:
+      - TwiML
+swagger: "2.0"
